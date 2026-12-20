@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+/*
+  Design tokens. See DESIGN.md for what each one is for and its contrast ratio.
+  Tailwind turns --color-ink into text-ink, bg-ink, border-ink, and so on.
+*/
+@theme {
+  --color-page: #f4f5f0;
+  --color-surface: #ffffff;
+  --color-sage: #dce6d2;
+  --color-line: #d9dcd3;
+  --color-ink: #1c1f1a;
+  --color-body: #474c43;
+  --color-small: #5c6258;
+  --color-plum: #7a2e5a;
+  --color-plum-deep: #64244a;
+
+  /* Figure 1 only: the dark request panel. */
+  --color-trace: #2a2e27;
+  --color-trace-text: #edefe9;
+  --color-trace-dim: #b9c0b2;
+  --color-trace-plum: #d9a7c3;
+
+  /* Funnel Display for the name and headings, Funnel Sans for reading,
+     IBM Plex Mono only for real code (the HTTP request, status codes). */
+  --font-serif: var(--font-funnel-display), system-ui, sans-serif;
+  --font-sans: var(--font-funnel-sans), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --text-caption: 0.875rem;
+  --text-caption--line-height: 1.45;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.65;
+  --text-summary: 1.5rem;
+  --text-summary--line-height: 1.35;
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.5;
+  --text-h3: 1.625rem;
+  --text-h3--line-height: 1.2;
+  --text-h2: 2rem;
+  --text-h2--line-height: 1.1;
+
+  --radius-frame: 16px;
+  --container-page: 72rem;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-body);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-plum);
+  outline-offset: 3px;
+}
+
+/* Headings: Funnel Display, a variable font, so every weight is one file. */
+.serif {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+
+/* The name fills the intro tile on two big lines at every screen size.
+   100cqi is the tile's inner width; "Prajjwal" is about 3.6 em wide in this font. */
+.name-box { container-type: inline-size; }
+.display-name {
+  font-weight: 700;
+  font-size: min(calc(100cqi / 3.75), 11rem);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+}
+
+/* Bento tiles: sage, white and one plum. No shadows. */
+.tile {
+  border-radius: 16px;
+  padding: 1.25rem;
+}
+@media (min-width: 40rem) {
+  .tile { padding: 2rem; }
+}
+/* The four fact tiles sit two per row on phones, so they get a little less padding there. */
+@media (max-width: 39.99rem) {
+  .tile-fact { padding: 1rem; }
+}
+.tile-sage { background: var(--color-sage); }
+.tile-white { background: var(--color-surface); border: 1px solid var(--color-line); }
+.tile-plum { background: var(--color-plum); }
+.tile-plum :is(.serif, p, a) { color: #f7f8f4; }
+.tile-plum .text-link { text-decoration-color: #e2a6c9; }
+
+.btn { border-radius: 999px; touch-action: manipulation; }
+
+/* Plain text links: underlined, plum on hover. */
+.text-link {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-small);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+.text-link:hover {
+  text-decoration-color: var(--color-plum);
+  color: var(--color-plum);
+}
+
+/* ---------- Figure 1: the request trace (the only motion on the page) ---------- */
+
+.trace :focus-visible {
+  outline-color: var(--color-trace-plum);
+}
+
+/* The request line types out, one character at a time. */
+.trace-type {
+  clip-path: inset(0 100% 0 0);
+  animation: trace-type 0.7s steps(16, end) 0.3s forwards;
+}
+@keyframes trace-type {
+  to { clip-path: inset(0 0 0 0); }
+}
+
+/* The plum rule draws down beside the steps. */
+.trace-rule {
+  transform: scaleY(0);
+  transform-origin: top;
+  animation: trace-rule 1.6s linear 1.05s forwards;
+}
+@keyframes trace-rule {
+  to { transform: scaleY(1); }
+}
+
+/* Each step and the response appear as the rule reaches them. --i is set in RequestTrace.tsx. */
+.trace-step {
+  opacity: 0;
+  transform: translateX(-6px);
+  animation: trace-step 0.3s ease-out calc(1.05s + var(--i) * 0.4s) forwards;
+}
+@keyframes trace-step {
+  to { opacity: 1; transform: none; }
+}
+
+/* Hold the print until the panel is on screen (RequestTrace.tsx flips data-play). */
+.trace[data-play="paused"] :is(.trace-type, .trace-rule, .trace-step) {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .trace-type,
+  .trace-rule,
+  .trace-step {
+    animation: none;
+    clip-path: none;
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* ---------- Project case studies ---------- */
+.project-name {
+  font-size: clamp(2.5rem, 7vw, 4rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+.chapter-heading {
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+.gate { background: var(--color-sage); border-radius: 12px; }
+
