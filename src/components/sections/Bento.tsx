@@ -3,6 +3,8 @@ import { problemSolving } from "@/data/background";
 import { hasResume, siteConfig } from "@/config/site";
 import { ButtonLink } from "@/components/ui/Button";
 import { RequestTrace } from "@/components/figures/RequestTrace";
+import { MiniKanban, MiniMerge } from "@/components/figures/TileDemos";
+import { Mascot } from "@/components/mascot/Mascot";
 
 // The top of the page: a summary-first bento grid, so a recruiter gets the whole picture
 // on one screen. Tiles are sage, white and one plum, with no shadows.
@@ -32,7 +34,7 @@ export function Bento() {
   return (
     <section aria-labelledby="name" className="mx-auto max-w-page px-4 pb-12 pt-2 sm:px-10 md:pb-20 md:pt-4">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-12">
-        <div className="tile tile-sage flex flex-col col-span-2 md:col-span-7 md:row-span-2">
+        <div className="tile tile-sage relative flex flex-col overflow-hidden col-span-2 md:col-span-7 md:row-span-2">
           <div className="name-box">
             <h1 id="name" className="serif display-name">
               {siteConfig.name}
@@ -44,7 +46,7 @@ export function Bento() {
             </p>
             <p className="mt-3 max-w-[58ch]">{profile.about}</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <ButtonLink href={`mailto:${siteConfig.email}`} className="flex-1 sm:flex-none">
+              <ButtonLink href={`mailto:${siteConfig.email}`} data-mascot="happy" className="flex-1 sm:flex-none">
                 Email me
               </ButtonLink>
               {hasResume ? (
@@ -69,12 +71,14 @@ export function Bento() {
               </li>
             </ul>
           </div>
+          {/* The plum mascot standing on the tile's bottom edge. Decoration only. */}
+          <Mascot easterEggs />
         </div>
 
         <figure className="order-last col-span-2 min-w-0 md:order-none md:col-span-5 md:row-span-2">
           <RequestTrace />
-          <figcaption className="text-caption italic  font-medium text-ink">
-            What happens inside FlowBoard&rsquo;s backend when
+          <figcaption className="text-caption text-small">
+            <span className="font-medium text-ink">Figure 1.</span> What happens inside FlowBoard&rsquo;s backend when
             someone logs in.
           </figcaption>
         </figure>
@@ -84,6 +88,7 @@ export function Bento() {
         </div>
 
         <div className="tile tile-fact tile-white md:col-span-3">
+          <MiniMerge />
           <p className={factText}>Two merged pull requests in Accord Project (apap).</p>
           <a className={factLink} href="#open-source">
             Read about my open source work
@@ -91,6 +96,7 @@ export function Bento() {
         </div>
 
         <div className="tile tile-fact tile-white md:col-span-3">
+          <MiniKanban />
           <p className={factText}>{keepHyphens(profile.proof)}</p>
           <a className={factLink} href="#projects">
             Read the FlowBoard case study

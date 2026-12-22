@@ -7,14 +7,14 @@ export const siteConfig = {
     "Final-year engineering student at BIT Mesra and open source contributor who builds backends that are secure, tested and real-time.",
 
   // The address the site will live at once it's deployed, e.g. "https://prajjwalmishra.dev".
-  url: "",
+  url: "https://prajjwal-mishra-portfolio.vercel.app",
 
   // ▼ RESUME: paste your Google Drive link here. In Drive, set the file's sharing to
   // "Anyone with the link" first. While this is empty, the resume buttons stay hidden.
-  resumeUrl: "",
+  resumeUrl: "https://drive.google.com/file/d/161ozahUIvbPIiBIFfhJsP-z0BDn_oT-a/view?usp=drive_link",
 
   // ▼ LEETCODE: paste your profile link, e.g. "https://leetcode.com/u/your-name/". Empty hides the link.
-  leetcode: "",
+  leetcode: "https://leetcode.com/u/prajjwalmishra_2005",
 
   email: "mishraprajjwal428@gmail.com",
   location: "Lucknow, India",

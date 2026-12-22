@@ -172,5 +172,301 @@ body {
   font-size: 1.375rem;
   line-height: 1.2;
 }
-.gate { background: var(--color-sage); border-radius: 12px; }
 
+/* WhisperBox's gates (Checks.tsx sets data-state). "Passed" and "Stopped" are also written
+   as words, so the colour is never the only signal. */
+.gate {
+  background: var(--color-sage);
+  border: 2px solid transparent;
+  border-radius: 12px;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+.gate[data-state="passed"] { border-color: var(--color-ink); }
+.gate[data-state="stopped"] { background: var(--color-surface); border-color: var(--color-plum); }
+.wb-pick { border: 1px solid var(--color-small); border-radius: 999px; color: var(--color-ink); touch-action: manipulation; }
+.wb-pick:hover { border-color: var(--color-plum); color: var(--color-plum); }
+.wb-pick[aria-pressed="true"] { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-surface); }
+.wb-inbox[data-state="delivered"] { animation: wb-arrive 0.4s ease-out; }
+@keyframes wb-arrive { 40% { transform: scale(1.06); } }
+
+/* FlowBoard's two boards (LiveBoards.tsx). Cards are positioned from two numbers, --col and
+   --row, so moving one only changes its transform and CSS glides it there. The card is as
+   wide as a column, so "one column over" is 100% of itself plus the gap. */
+.lb-board {
+  --gap: 0.5rem;
+  --card-h: 2.75rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+  height: calc(2.25rem + 4 * (var(--card-h) + 0.375rem)); /* room for all 4 cards in one column */
+}
+.lb-col { padding: 0.4rem 0.5rem; border-radius: 10px; background: var(--color-page); }
+.lb-card {
+  position: absolute;
+  top: 2.25rem;
+  left: 0;
+  width: calc((100% - 2 * var(--gap)) / 3);
+  height: var(--card-h);
+  padding: 0 0.25rem;
+  border: 3px solid var(--color-page); /* looks like space between the card and the column's edge */
+  border-radius: 10px;
+  background: var(--color-sage);
+  color: var(--color-ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.15;
+  cursor: pointer;
+  touch-action: manipulation;
+  transform: translate(
+    calc(var(--col) * (100% + var(--gap))),
+    calc(var(--row) * (var(--card-h) + 0.375rem))
+  );
+  transition: transform 0.35s cubic-bezier(0.3, 1.2, 0.5, 1), background-color 0.15s, color 0.15s;
+}
+.lb-card:focus-visible { outline-offset: 0; z-index: 1; }
+.lb-card:active { background: var(--color-plum); color: var(--color-surface); }
+@media (hover: hover) { .lb-card:hover { background: var(--color-plum); color: var(--color-surface); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lb-card, .gate { transition: none; }
+  .wb-inbox { animation: none !important; }
+}
+
+
+/* ---------- Mascot (Mascot.tsx) ----------
+   A plum block with two eyes. Mascot.tsx sets data attributes and CSS variables;
+   this section decides how each one looks:
+   data-mood = idle | curious | happy | dizzy | dance
+   data-blink = on            (eyes shut for a moment)
+   data-act  = hop | squish | dance | wobble | wave   (one-off moves)
+   --px / --py on each eye    (where the pupil looks)
+   --lean on .mascot-lean     (leaning towards a link) */
+
+.mascot {
+  position: absolute;
+  right: 2.25rem;
+  bottom: -18px; /* sinks 18px below the tile edge, so leaning and wobbling never show a gap under it */
+  width: 84px;
+  height: 120px;
+  transform: scale(var(--mascot-scale, 1));
+  transform-origin: bottom right;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none; /* no "save image / copy" menu on a long press (iPhone) */
+  -webkit-tap-highlight-color: transparent;
+}
+/* On phones it sits smaller, beside GitHub and LinkedIn. */
+@media (max-width: 39.99rem) {
+  .mascot-hero { --mascot-scale: 0.6; right: 1rem; }
+  .mascot-peek { --mascot-scale: 0.6; left: 1rem; }
+  .mascot-wave { --mascot-scale: 0.6; right: 1.25rem; }
+}
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .mascot:not(.mascot-peek) { --mascot-scale: 0.8; }
+}
+
+.mascot-lean,
+.mascot-act,
+.mascot-body {
+  height: 100%;
+  transform-origin: bottom center;
+}
+.mascot-lean { transform: rotate(var(--lean, 0deg)); }
+
+.mascot-body {
+  position: relative;
+  background: var(--color-plum);
+  border-radius: 22px 22px 0 0;
+}
+
+.mascot-eye {
+  position: absolute;
+  top: 26px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--color-surface);
+  transition: transform 0.06s;
+}
+.mascot-eye:first-of-type { left: 17px; }
+.mascot-eye:nth-of-type(2) { left: 45px; }
+.mascot[data-blink="on"] .mascot-eye { transform: scaleY(0.1); }
+
+.mascot-spin { position: absolute; inset: 0; }
+.mascot-pupil {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  transform: translate(calc(-50% + var(--px, 0px)), calc(-50% + var(--py, 0px)));
+  transition: width 0.15s, height 0.15s;
+}
+/* Big eyes when it's interested in a link. */
+.mascot:is([data-mood="curious"], [data-mood="happy"]) .mascot-pupil { width: 12px; height: 12px; }
+/* Dizzy: the loop pushes the pupils to one side, and this spins them in circles. */
+.mascot[data-mood="dizzy"] .mascot-spin { animation: mascot-spin 0.6s linear infinite; }
+@keyframes mascot-spin { to { transform: rotate(360deg); } }
+
+.mascot-mouth {
+  position: absolute;
+  top: 60px;
+  left: 33px;
+  width: 18px;
+  height: 10px;
+  overflow: visible;
+  transition: transform 0.15s;
+}
+.mascot:is([data-mood="happy"], [data-mood="dance"]) .mascot-mouth { transform: scale(1.4); }
+.mascot-smile { stroke: var(--color-ink); stroke-width: 2.2; stroke-linecap: round; transition: opacity 0.15s; }
+.mascot-grin { fill: var(--color-ink); opacity: 0; transition: opacity 0.15s; }
+.mascot:is([data-mood="happy"], [data-mood="dance"]) .mascot-smile { opacity: 0; }
+.mascot:is([data-mood="happy"], [data-mood="dance"]) .mascot-grin { opacity: 1; }
+
+/* One-off moves. */
+.mascot[data-act="hop"] .mascot-act { animation: mascot-hop 0.5s ease-out; }
+.mascot[data-act="squish"] .mascot-act { animation: mascot-squish 0.35s ease-out; }
+.mascot[data-act="dance"] .mascot-act { animation: mascot-dance 0.65s ease-in-out 4; }
+.mascot[data-act="wobble"] .mascot-act { animation: mascot-wobble 0.55s ease-in-out 4; }
+@keyframes mascot-hop {
+  40% { transform: translateY(-16px); }
+  70% { transform: translateY(0) scale(1.06, 0.94); }
+}
+@keyframes mascot-squish {
+  30% { transform: scale(1.12, 0.86); }
+  65% { transform: scale(0.96, 1.05); }
+}
+@keyframes mascot-dance {
+  25% { transform: rotate(-9deg) translateY(-8px); }
+  50% { transform: rotate(0deg); }
+  75% { transform: rotate(9deg) translateY(-8px); }
+}
+@keyframes mascot-wobble {
+  25% { transform: rotate(-5deg); }
+  75% { transform: rotate(5deg); }
+}
+
+/* The waving arm (Contact only). Hidden until it waves. */
+.mascot-arm {
+  position: absolute;
+  top: 22px;
+  right: -9px;
+  width: 11px;
+  height: 32px;
+  border-radius: 6px;
+  background: var(--color-plum);
+  transform-origin: bottom center;
+  opacity: 0;
+}
+.mascot[data-act="wave"] .mascot-arm { animation: mascot-wave 1.8s ease-in-out; }
+@keyframes mascot-wave {
+  0% { opacity: 0; transform: rotate(70deg); }
+  12% { opacity: 1; transform: rotate(20deg); }
+  30% { transform: rotate(-18deg); }
+  48% { transform: rotate(20deg); }
+  66% { transform: rotate(-18deg); }
+  86% { opacity: 1; transform: rotate(20deg); }
+  100% { opacity: 0; transform: rotate(70deg); }
+}
+
+/* The speech bubble: "Poke me!", the tap lines, "Let's talk!". Mascot.tsx sets its text
+   and data-say. On phones the mascot is drawn at 60%, so the bubble divides its sizes by
+   --mascot-scale to stay full size and readable. */
+.mascot-bubble {
+  position: absolute;
+  bottom: calc(100% - 10px);
+  right: 30px;
+  padding: 0.3em 0.7em;
+  border: calc(1px / var(--mascot-scale, 1)) solid var(--color-line);
+  border-radius: 0.8em 0.8em 0.15em 0.8em;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: calc(0.9375rem / var(--mascot-scale, 1));
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(6px) scale(0.9);
+  transform-origin: bottom right;
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+}
+.mascot[data-say="on"] .mascot-bubble { opacity: 1; transform: none; }
+
+/* "peek": parked below the bottom-left corner of the screen. It pops up for "hire"
+   only when no other mascot is on screen, then ducks back down. */
+.mascot-peek {
+  --mascot-scale: 0.7;
+  position: fixed;
+  left: 1.25rem;
+  right: auto;
+  z-index: 40;
+  transform: translateY(110%) scale(var(--mascot-scale));
+  transform-origin: bottom left;
+  transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1); /* overshoots a little: a springy pop */
+  pointer-events: none;
+}
+.mascot-peek[data-show="on"] { transform: scale(var(--mascot-scale)); pointer-events: auto; }
+.mascot-peek .mascot-bubble {
+  right: auto;
+  left: 50px;
+  border-radius: 0.8em 0.8em 0.8em 0.15em;
+  transform-origin: bottom left;
+}
+
+/* ---------- Tile demos (TileDemos.tsx) ----------
+   Start paused on the first frame; data-play="on" lets them run once. */
+.demo { display: block; margin-bottom: 0.75rem; line-height: 0; }
+.demo-col { stroke: var(--color-line); }
+.demo-card-still { fill: var(--color-line); }
+.demo-card { fill: var(--color-plum); animation: demo-kanban 2.4s ease-in-out 0.2s both; }
+@keyframes demo-kanban {
+  0%, 18% { transform: translateX(0); }
+  42%, 60% { transform: translateX(27px); }
+  84%, 100% { transform: translateX(54px); }
+}
+
+.demo-main { stroke: var(--color-small); stroke-width: 2; }
+.demo-dot { fill: var(--color-small); }
+.demo-branch {
+  stroke: var(--color-plum);
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: demo-draw 1.5s ease-in-out 0.2s both;
+}
+@keyframes demo-draw { to { stroke-dashoffset: 0; } }
+.demo-commit,
+.demo-merge {
+  fill: var(--color-plum);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: demo-pop 0.3s ease-out both;
+}
+.demo-commit-1 { animation-delay: 0.65s; }
+.demo-commit-2 { animation-delay: 0.95s; }
+.demo-merge { animation-delay: 1.65s; }
+@keyframes demo-pop {
+  from { transform: scale(0); }
+  70% { transform: scale(1.3); }
+}
+
+.demo[data-play="off"] * { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Show the finished drawings, and a still mascot. */
+  .demo * { animation: none !important; }
+  .demo-card { transform: translateX(54px); }
+  .demo-branch { stroke-dashoffset: 0; }
+  .mascot * { animation: none !important; transition: none !important; }
+  .mascot-peek, .mascot-hint { display: none; }
+}
+
+/* Footer hint: one line per kind of device. "hover: hover" = there's a mouse. */
+@media (hover: none) { .mascot-hint-mouse { display: none; } }
+@media (hover: hover) { .mascot-hint-touch { display: none; } }

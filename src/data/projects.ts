@@ -9,6 +9,10 @@ export const projects: Project[] = [
     summary: "A real-time collaborative Kanban board. When one person moves a card, everyone on the board sees it move.",
     stack: ["Node.js", "TypeScript", "PostgreSQL", "Prisma", "Redis", "Socket.IO", "Docker"],
     hosting: "Live on Render",
+    demo: {
+      kind: "boards",
+      caption: "A small model of FlowBoard's live updates, running in your browser. The real app does this with Socket.IO.",
+    },
     chapters: [
       {
         heading: "What I built",
@@ -55,7 +59,7 @@ export const projects: Project[] = [
         text: [
           "Every message passes a layered pipeline before it reaches an inbox, and repeat offenders get stricter limits.",
         ],
-        figure: { kind: "checks", caption: "The four checks every message passes, in order." },
+        figure: { kind: "checks", caption: "A model of the four checks every message passes, in order. Nothing is really sent." },
       },
     ],
     // ▼ WHISPERBOX: paste its Vercel URL into live (your domain is expiring), and the repo into code.
@@ -69,4 +73,13 @@ export const whisperChecks = [
   { label: "Rate limit", detail: "Per IP, with a MongoDB TTL index" },
   { label: "Moderate", detail: "OpenAI moderation" },
   { label: "Repeat offenders", detail: "Stricter limits" },
+];
+
+// Sample messages for the playable version of those checks. stoppedAt is the position of the
+// check that stops it (0 = Validate), or null if it reaches the inbox.
+export const whisperSamples: { label: string; text: string; stoppedAt: number | null; result: string }[] = [
+  { label: "A kind one", text: "Loved your talk!", stoppedAt: null, result: "Passed all four checks, so it's in the inbox." },
+  { label: "An empty one", text: "(empty)", stoppedAt: 0, result: "Stopped at check 1: an empty message doesn't match the schema." },
+  { label: "Too many, too fast", text: "hi hi hi hi", stoppedAt: 1, result: "Stopped at check 2: this IP has sent too many messages." },
+  { label: "An abusive one", text: "(something nasty)", stoppedAt: 2, result: "Stopped at check 3: moderation flagged it, so it never reaches the inbox." },
 ];

@@ -5,6 +5,8 @@ import { Architecture } from "@/components/figures/Architecture";
 import { RaceFix } from "@/components/figures/RaceFix";
 import { TestMatrix } from "@/components/figures/TestMatrix";
 import { Checks } from "@/components/figures/Checks";
+import { LiveBoards } from "@/components/figures/LiveBoards";
+import { ButtonLink } from "@/components/ui/Button";
 
 const figures: Record<FigureKind, () => React.ReactNode> = {
   architecture: Architecture,
@@ -16,6 +18,7 @@ const figures: Record<FigureKind, () => React.ReactNode> = {
 // Each project is a short case study: a header with the facts beside it, then chapters,
 // each with a figure. Figure numbers run in page order and start at 2.
 export function Projects() {
+  let figureNumber = 1;
 
   return (
     <Section id="projects" title="Projects" note="Two projects, written up as short case studies.">
@@ -34,6 +37,24 @@ export function Projects() {
                     {project.name}
                   </h3>
                   <p className="mt-4 max-w-[46ch] text-lead text-ink">{project.summary}</p>
+                  {hasLinks ? (
+                    <div className="mt-6 flex flex-wrap gap-3">
+                      {project.links.live ? (
+                        <ButtonLink href={project.links.live} aria-label={`Open the ${project.name} live demo`}>
+                          Open the live demo
+                        </ButtonLink>
+                      ) : null}
+                      {project.links.code ? (
+                        <ButtonLink
+                          variant="secondary"
+                          href={project.links.code}
+                          aria-label={`Read the ${project.name} code on GitHub`}
+                        >
+                          Read the code on GitHub
+                        </ButtonLink>
+                      ) : null}
+                    </div>
+                  ) : null}
                 </div>
                 <dl className="fact-sheet grid content-start gap-y-3 text-caption lg:border-l lg:border-line lg:pl-6">
                   <div>
@@ -44,29 +65,24 @@ export function Projects() {
                     <dt className="text-small">Where it runs</dt>
                     <dd className="text-ink">{project.hosting}</dd>
                   </div>
-                  {hasLinks ? (
-                    <div>
-                      <dt className="text-small">Links</dt>
-                      <dd>
-                        {project.links.live ? (
-                          <a className="text-link block py-1" href={project.links.live}>
-                            Open the live demo
-                          </a>
-                        ) : null}
-                        {project.links.code ? (
-                          <a className="text-link block py-1" href={project.links.code}>
-                            Read the code on GitHub
-                          </a>
-                        ) : null}
-                      </dd>
-                    </div>
-                  ) : null}
                 </dl>
               </header>
+
+              {project.demo ? (
+                <figure className="mt-10">
+                  <div className="frame rounded-frame border border-line bg-surface px-4 py-6 sm:px-8 sm:py-8">
+                    <LiveBoards />
+                  </div>
+                  <figcaption className="mt-3 text-caption text-small">
+                    <span className="font-medium text-ink">Try it.</span> {project.demo.caption}
+                  </figcaption>
+                </figure>
+              ) : null}
 
               <div className="mt-10 space-y-12">
                 {project.chapters.map((chapter) => {
                   const Figure = chapter.figure ? figures[chapter.figure.kind] : null;
+                  const n = chapter.figure ? ++figureNumber : 0;
                   return (
                     <section key={chapter.heading} aria-label={`${project.name}: ${chapter.heading}`}>
                       <h4 className="serif chapter-heading">{chapter.heading}</h4>
@@ -80,8 +96,8 @@ export function Projects() {
                           <div className="frame rounded-frame border border-line bg-surface px-4 py-6 sm:px-8 sm:py-8">
                             <Figure />
                           </div>
-                          <figcaption className="mt-3 text-caption italic  font-medium text-ink">
-                            {chapter.figure.caption}
+                          <figcaption className="mt-3 text-caption text-small">
+                            <span className="font-medium text-ink">Figure {n}.</span> {chapter.figure.caption}
                           </figcaption>
                         </figure>
                       ) : null}

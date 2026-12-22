@@ -26,6 +26,8 @@ export type Project = {
   summary: string;
   stack: string[];
   hosting: string;
+  // Optional: something to play with, shown right under the project's header.
+  demo?: { kind: "boards"; caption: string };
   chapters: Chapter[];
   links: { live?: string; code?: string };
 };

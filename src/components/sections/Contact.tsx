@@ -2,10 +2,11 @@ import { hasResume, siteConfig } from "@/config/site";
 import { Section } from "@/components/ui/Section";
 import { ButtonLink } from "@/components/ui/Button";
 import { CopyEmail } from "@/components/ui/CopyEmail";
+import { Mascot } from "@/components/mascot/Mascot";
 
 export function Contact() {
   return (
-    <Section id="contact" title="Contact">
+    <Section id="contact" title="Contact" decoration={<Mascot variant="wave" />}>
       <p className="text-lead text-ink">
         Email is the fastest way to reach me. I&rsquo;m based in {siteConfig.location}.
       </p>
@@ -20,7 +21,7 @@ export function Contact() {
       </p>
 
       <div className="mt-8 flex flex-wrap gap-3">
-        <ButtonLink href={`mailto:${siteConfig.email}`} className="flex-1 sm:flex-none">
+        <ButtonLink href={`mailto:${siteConfig.email}`} data-mascot="happy" className="flex-1 sm:flex-none">
           Email me
         </ButtonLink>
         <CopyEmail email={siteConfig.email} />
