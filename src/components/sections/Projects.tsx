@@ -18,7 +18,6 @@ const figures: Record<FigureKind, () => React.ReactNode> = {
 // Each project is a short case study: a header with the facts beside it, then chapters,
 // each with a figure. Figure numbers run in page order and start at 2.
 export function Projects() {
-  let figureNumber = 1;
 
   return (
     <Section id="projects" title="Projects" note="Two projects, written up as short case studies.">
@@ -82,7 +81,6 @@ export function Projects() {
               <div className="mt-10 space-y-12">
                 {project.chapters.map((chapter) => {
                   const Figure = chapter.figure ? figures[chapter.figure.kind] : null;
-                  const n = chapter.figure ? ++figureNumber : 0;
                   return (
                     <section key={chapter.heading} aria-label={`${project.name}: ${chapter.heading}`}>
                       <h4 className="serif chapter-heading">{chapter.heading}</h4>
@@ -96,8 +94,8 @@ export function Projects() {
                           <div className="frame rounded-frame border border-line bg-surface px-4 py-6 sm:px-8 sm:py-8">
                             <Figure />
                           </div>
-                          <figcaption className="mt-3 text-caption text-small">
-                            <span className="font-medium text-ink">Figure {n}.</span> {chapter.figure.caption}
+                          <figcaption className="mt-3 text-caption font-bold italic text-small">
+                            {chapter.figure.caption}
                           </figcaption>
                         </figure>
                       ) : null}

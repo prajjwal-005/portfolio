@@ -24,8 +24,8 @@ npm run build    # writes the finished site to out/
 - `src/data/profile.ts`: the headline, the summary lines, and Figure 1's steps. Each step has
   an optional `source` field: paste a GitHub link to the line of FlowBoard's code where that
   step happens, and the step's name becomes a link.
-- `src/data/projects.ts`: FlowBoard and WhisperBox. WhisperBox's `links` are empty, so its
-  links are hidden until you add its Vercel URL and repo.
+- `src/data/projects.ts`: FlowBoard and WhisperBox. An empty link in `links` hides
+  its button. WhisperBox's domain is expiring, so swap in its Vercel URL before it does.
 - `src/data/background.ts`: open source, problem solving, experience, education and skills.
 - `src/app/globals.css`: the colour and type tokens, and Figure 1's animation.
 

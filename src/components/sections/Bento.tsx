@@ -77,9 +77,8 @@ export function Bento() {
 
         <figure className="order-last col-span-2 min-w-0 md:order-none md:col-span-5 md:row-span-2">
           <RequestTrace />
-          <figcaption className="text-caption text-small">
-            <span className="font-medium text-ink">Figure 1.</span> What happens inside FlowBoard&rsquo;s backend when
-            someone logs in.
+          <figcaption className="text-caption font-bold italic text-small">
+            What happens inside FlowBoard&rsquo;s backend when someone logs in.
           </figcaption>
         </figure>
 

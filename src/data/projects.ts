@@ -59,27 +59,31 @@ export const projects: Project[] = [
         text: [
           "Every message passes a layered pipeline before it reaches an inbox, and repeat offenders get stricter limits.",
         ],
-        figure: { kind: "checks", caption: "A model of the four checks every message passes, in order. Nothing is really sent." },
+        figure: { kind: "checks", caption: "A model of the four main checks, in the order the code runs them. Nothing is really sent." },
       },
     ],
-    // ▼ WHISPERBOX: paste its Vercel URL into live (your domain is expiring), and the repo into code.
-    links: { live: "", code: "" },
+    // ▼ WHISPERBOX: this domain is expiring. Swap in its Vercel URL before it does.
+    links: {
+      live: "https://www.whisper-box.xyz",
+      code: "https://github.com/prajjwal-005/whisper-box-project",
+    },
   },
 ];
 
-// WhisperBox's checks, in the order they run.
+// WhisperBox's main checks, in the order src/app/api/send-message/route.ts runs them.
 export const whisperChecks = [
-  { label: "Validate", detail: "Zod schema" },
-  { label: "Rate limit", detail: "Per IP, with a MongoDB TTL index" },
+  { label: "Rate limit", detail: "5 per IP, with a MongoDB TTL index" },
+  { label: "Validate", detail: "Zod, 10 to 300 characters" },
+  { label: "Strikes", detail: "3 strikes and the IP is rejected" },
   { label: "Moderate", detail: "OpenAI moderation" },
-  { label: "Repeat offenders", detail: "Stricter limits" },
 ];
 
 // Sample messages for the playable version of those checks. stoppedAt is the position of the
-// check that stops it (0 = Validate), or null if it reaches the inbox.
+// check that stops it (0 = Rate limit), or null if it reaches the inbox.
 export const whisperSamples: { label: string; text: string; stoppedAt: number | null; result: string }[] = [
   { label: "A kind one", text: "Loved your talk!", stoppedAt: null, result: "Passed all four checks, so it's in the inbox." },
-  { label: "An empty one", text: "(empty)", stoppedAt: 0, result: "Stopped at check 1: an empty message doesn't match the schema." },
-  { label: "Too many, too fast", text: "hi hi hi hi", stoppedAt: 1, result: "Stopped at check 2: this IP has sent too many messages." },
-  { label: "An abusive one", text: "(something nasty)", stoppedAt: 2, result: "Stopped at check 3: moderation flagged it, so it never reaches the inbox." },
+  { label: "Too many, too fast", text: "Hello again, again", stoppedAt: 0, result: "Stopped at check 1: this IP has used up its 5 messages for now." },
+  { label: "Too short", text: "hi", stoppedAt: 1, result: "Stopped at check 2: a message needs at least 10 characters." },
+  { label: "From a repeat offender", text: "Let me back in", stoppedAt: 2, result: "Stopped at check 3: this IP already has 3 strikes, so nothing it sends gets through." },
+  { label: "A threat", text: "(a threat)", stoppedAt: 3, result: "Stopped at check 4: moderation blocked it, and the sender's IP gets a strike." },
 ];
